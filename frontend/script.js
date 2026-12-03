@@ -1,4 +1,4 @@
-const API_URL = "http://192.168.1.8:3000/sensor";
+const API_URL = "https://smart-plant-watering-backend-rvns.onrender.com/sensor";
 
 async function updateDashboard() {
     try {
