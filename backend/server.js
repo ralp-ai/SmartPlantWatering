@@ -2,7 +2,7 @@
 const http = require("http");
 
 const HOST = "0.0.0.0";
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 let latestSensorData = null;
 
 const server = http.createServer((req, res) => {
