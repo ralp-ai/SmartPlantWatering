@@ -1,0 +1,272 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #101b1a;
+    color: #ffffff;
+    min-height: 100vh;
+}
+
+.dashboard {
+    width: 90%;
+    max-width: 1200px;
+    margin: auto;
+    padding: 30px 0;
+}
+
+/* Header */
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 45px;
+    gap: 20px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.logo {
+    font-size: 40px;
+}
+
+.brand h1 {
+    font-size: 24px;
+    margin-bottom: 5px;
+}
+
+.brand p {
+    color: #91a49e;
+    font-size: 13px;
+}
+
+.connection-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #1d302b;
+    padding: 10px 16px;
+    border-radius: 25px;
+    color: #4ade80;
+    font-size: 13px;
+}
+
+.status-dot {
+    width: 9px;
+    height: 9px;
+    background: #4ade80;
+    border-radius: 50%;
+}
+
+/* Welcome section */
+
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome h2 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.welcome p {
+    color: #91a49e;
+    font-size: 14px;
+}
+
+/* Dashboard cards */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: #1a2925;
+    border: 1px solid #2a4038;
+    border-radius: 15px;
+    padding: 25px;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.card-header h3,
+.card h3 {
+    font-size: 16px;
+    color: #c7d5cf;
+}
+
+.card-header span {
+    font-size: 25px;
+}
+
+.card-value {
+    font-size: 36px;
+    font-weight: bold;
+    color: #4ade80;
+    margin-bottom: 10px;
+}
+
+.unit {
+    font-size: 20px;
+}
+
+.card p {
+    color: #91a49e;
+    font-size: 13px;
+}
+
+/* Moisture progress */
+
+.moisture-section {
+    margin-bottom: 20px;
+}
+
+.moisture-section h3 {
+    margin-bottom: 22px;
+}
+
+.progress-container {
+    height: 14px;
+    background: #30423b;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #4ade80;
+    border-radius: 20px;
+    transition: width 0.5s ease;
+}
+
+.progress-labels {
+    display: flex;
+    justify-content: space-between;
+    color: #91a49e;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+/* System information */
+
+.system-info h3 {
+    margin-bottom: 20px;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 14px 0;
+    border-bottom: 1px solid #30423b;
+    font-size: 14px;
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-row span {
+    color: #91a49e;
+}
+
+.info-row strong {
+    color: #4ade80;
+}
+
+/* Footer */
+
+footer {
+    text-align: center;
+    color: #71877d;
+    font-size: 12px;
+    margin-top: 35px;
+}
+
+/* Mobile responsive design */
+
+@media (max-width: 650px) {
+
+    .dashboard {
+        width: 92%;
+        padding: 20px 0;
+    }
+
+    .header {
+        flex-direction: column;
+        align-items: flex-start;
+        margin-bottom: 30px;
+    }
+
+    .brand h1 {
+        font-size: 20px;
+    }
+
+    .welcome h2 {
+        font-size: 23px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 20px;
+    }
+
+    .info-row {
+        font-size: 12px;
+    }
+}
+
+
+/* Dashboard status improvements */
+
+#pumpStatus,
+#lockoutStatus {
+    font-weight: bold;
+    transition: color 0.3s ease;
+}
+
+.status-good {
+    color: #2ed573 !important;
+}
+
+.status-warning {
+    color: #ff4757 !important;
+}
+
+.status-neutral {
+    color: #ffa502 !important;
+}
+
+.card {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0, 217, 255, 0.12);
+}
+
+.progress-bar {
+    transition: width 0.5s ease;
+}

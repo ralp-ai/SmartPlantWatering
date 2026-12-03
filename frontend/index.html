@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Plant Watering Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <header class="header">
+            <div class="brand">
+                <span class="logo">🌱</span>
+                <div>
+                    <h1>Smart Plant Watering</h1>
+                    <p>Automated Plant Monitoring System</p>
+                </div>
+            </div>
+
+            <div class="connection-status">
+                <span class="status-dot"></span>
+                <span id="connectionStatus">Connecting...</span>
+            </div>
+        </header>
+
+        <main>
+
+            <section class="welcome">
+                <h2>Plant Monitoring Dashboard</h2>
+                <p>Monitor your soil moisture and watering system in real time.</p>
+            </section>
+
+            <section class="cards">
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Soil Moisture</h3>
+                        <span>💧</span>
+                    </div>
+                    <div class="card-value">
+                        <span id="moistureValue">--</span>
+                        <span class="unit">%</span>
+                    </div>
+                    <p id="moistureStatus">Waiting for sensor data...</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Water Pump</h3>
+                        <span>🚰</span>
+                    </div>
+                    <div class="card-value" id="pumpStatus">--</div>
+                    <p id="pumpDescription">Waiting for sensor data...</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Raw Sensor Value</h3>
+                        <span>📊</span>
+                    </div>
+                    <div class="card-value" id="rawValue">--</div>
+                    <p>Soil sensor reading</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Safety Lockout</h3>
+                        <span>🛡️</span>
+                    </div>
+                    <div class="card-value" id="lockoutStatus">--</div>
+                    <p id="lockoutDescription">Waiting for sensor data...</p>
+                </div>
+
+            </section>
+
+            <section class="card moisture-section">
+                <h3>Soil Moisture Level</h3>
+
+                <div class="progress-container">
+                    <div class="progress-bar" id="moistureBar"></div>
+                </div>
+
+                <div class="progress-labels">
+                    <span>Dry</span>
+                    <span>Moist</span>
+                </div>
+            </section>
+
+            <section class="card system-info">
+                <h3>System Information</h3>
+
+                <div class="info-row">
+                    <span>Last Sensor Update</span>
+                    <strong id="lastUpdate">Waiting...</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Backend Connection</span>
+                    <strong id="backendStatus">Checking...</strong>
+                </div>
+            </section>
+
+        </main>
+
+        <footer>
+            <p>Smart Plant Watering System | ESP32 IoT Project</p>
+        </footer>
+
+    </div>
+
+</body>
+</html>
