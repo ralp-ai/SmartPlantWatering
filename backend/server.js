@@ -6,6 +6,7 @@ const PORT = process.env.PORT || 3000;
 let latestSensorData = null;
 
 const server = http.createServer((req, res) => {
+    console.log("Incoming request:", req.method, req.url);
     res.setHeader("Content-Type", "application/json");
     res.setHeader("Access-Control-Allow-Origin", "*");
 
