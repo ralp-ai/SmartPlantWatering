@@ -10,7 +10,7 @@ const server = http.createServer((req, res) => {
     res.setHeader("Content-Type", "application/json");
     res.setHeader("Access-Control-Allow-Origin", "*");
 
-    if (req.method === "GET" && req.url === "/") {
+    if (req.method === "GET" && req.url.split("?")[0] === "/sensor") {
         res.writeHead(200);
         res.end(JSON.stringify({
             status: "success",
