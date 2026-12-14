@@ -1,76 +1,303 @@
-const API_URL = "https://smart-plant-watering-backend-rvns.onrender.com/sensor";
 
-async function updateDashboard() {
-    try {
-        const response = await fetch(API_URL);
-        const result = await response.json();
+// ==========================================
+// SMART PLANT WATERING DASHBOARD
+// ==========================================
 
-        if (result.status === "success" && result.data) {
-            const data = result.data;
+// Render backend API
+const API_URL = "https://smart-plant-watering-backend-rvns.onrender.com";
 
-            document.getElementById("connectionStatus").textContent = "Connected";
-            document.getElementById("backendStatus").textContent = "Online";
+// Chart variable
+let moistureChart = null;
 
-            document.getElementById("moistureValue").textContent =
-                data.moisturePercent;
+// Refresh interval: 10 seconds
+const REFRESH_INTERVAL = 10000;
 
-            document.getElementById("rawValue").textContent =
-                data.rawValue;  
 
-            // Water Pump Status
-            const pumpStatus = document.getElementById("pumpStatus");
+// ==========================================
+// INITIALIZE MOISTURE HISTORY CHART
+// ==========================================
 
-            pumpStatus.textContent = data.pumpOn ? "ON" : "OFF";
+function initializeChart() {
+    const canvas = document.getElementById("moistureChart");
 
-            pumpStatus.className = data.pumpOn
-                ? "card-value status-good"
-                : "card-value status-neutral";
+    if (!canvas || typeof Chart === "undefined") {
+        console.error("Chart.js or chart canvas not found.");
+        return;
+    }
 
-            // Safety Lockout Status
-            const lockoutStatus = document.getElementById("lockoutStatus");
+    moistureChart = new Chart(canvas, {
+        type: "line",
 
-            lockoutStatus.textContent = data.safetyLockout
-                ? "ACTIVE"
-                : "INACTIVE";
+        data: {
+            labels: [],
 
-            lockoutStatus.className = data.safetyLockout
-                ? "card-value status-warning"
-                : "card-value status-good";
+            datasets: [{
+                label: "Soil Moisture (%)",
+                data: [],
+                borderColor: "#00d9ff",
+                backgroundColor: "rgba(0, 217, 255, 0.15)",
+                borderWidth: 3,
+                fill: true,
+                tension: 0.35,
+                pointRadius: 3,
+                pointHoverRadius: 6,
+                pointBackgroundColor: "#00d9ff"
+            }]
+        },
 
-            document.getElementById("moistureBar").style.width =
-                data.moisturePercent + "%";
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
 
-            const moistureStatus = document.getElementById("moistureStatus");
+            interaction: {
+                intersect: false,
+                mode: "index"
+            },
 
-            if (data.moisturePercent < 30) {
-                moistureStatus.textContent = "Soil is dry";
-                moistureStatus.style.color = "#ff4757";
-                document.getElementById("moistureBar").style.background =
-                    "#ff4757";
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "#ffffff"
+                    }
+                }
+            },
 
-            } else if (data.moisturePercent < 40) {
-                moistureStatus.textContent = "Soil moisture is moderate";
-                moistureStatus.style.color = "#ffa502";
-                document.getElementById("moistureBar").style.background =
-                    "#ffa502";
-            } else {
-                moistureStatus.textContent = "Soil is moist";
-                moistureStatus.style.color = "#2ed573";
-                document.getElementById("moistureBar").style.background =
-                    "#2ed573";
+            scales: {
+                x: {
+                    ticks: {
+                        color: "#b8c7d9",
+                        maxTicksLimit: 8
+                    },
+                    grid: {
+                        color: "rgba(255,255,255,0.08)"
+                    }
+                },
+
+                y: {
+                    min: 0,
+                    max: 100,
+                    title: {
+                        display: true,
+                        text: "Moisture (%)",
+                        color: "#b8c7d9"
+                    },
+                    ticks: {
+                        color: "#b8c7d9",
+                        callback: value => value + "%"
+                    },
+                    grid: {
+                        color: "rgba(255,255,255,0.08)"
+                    }
+                }
             }
-
-            document.getElementById("lastUpdate").textContent =
-                new Date(data.receivedAt).toLocaleTimeString();
         }
-    } catch (error) {
-        document.getElementById("connectionStatus").textContent =
-            "Disconnected";
+    });
+}
 
-        document.getElementById("backendStatus").textContent =
-            "Offline";
+
+// ==========================================
+// UPDATE CONNECTION STATUS
+// ==========================================
+
+function updateConnectionStatus(connected) {
+    const connectionStatus =
+        document.getElementById("connectionStatus");
+
+    const backendStatus =
+        document.getElementById("backendStatus");
+
+    const statusDot =
+        document.querySelector(".status-dot");
+
+    if (connectionStatus) {
+        connectionStatus.textContent =
+            connected ? "Connected" : "Disconnected";
+    }
+
+    if (backendStatus) {
+        backendStatus.textContent =
+            connected ? "Online" : "Offline";
+    }
+
+    if (statusDot) {
+        statusDot.style.backgroundColor =
+            connected ? "#2ed573" : "#ff4757";
     }
 }
 
-updateDashboard();
-setInterval(updateDashboard, 2000);
+
+// ==========================================
+// UPDATE LATEST SENSOR INFORMATION
+// ==========================================
+
+async function fetchLatestReading() {
+    try {
+        const response = await fetch(`${API_URL}/sensor`);
+
+        if (!response.ok) {
+            throw new Error("Could not retrieve latest reading.");
+        }
+
+        const result = await response.json();
+
+        if (result.status !== "success") {
+            throw new Error("Backend returned an error.");
+        }
+
+        updateConnectionStatus(true);
+
+        const data = result.data;
+
+        if (!data) {
+            return;
+        }
+
+        // Soil moisture
+        const moisture = Number(data.moisturePercent);
+
+        document.getElementById("moistureValue").textContent =
+            moisture;
+
+        document.getElementById("moistureBar").style.width =
+            `${Math.max(0, Math.min(100, moisture))}%`;
+
+        const moistureStatus =
+            document.getElementById("moistureStatus");
+
+        if (moisture < 30) {
+            moistureStatus.textContent = "Soil is dry";
+        } else if (moisture < 40) {
+            moistureStatus.textContent = "Moisture recovering";
+        } else {
+            moistureStatus.textContent = "Soil moisture is sufficient";
+        }
+
+        // Pump status
+        document.getElementById("pumpStatus").textContent =
+            data.pumpOn ? "ON" : "OFF";
+
+        document.getElementById("pumpDescription").textContent =
+            data.pumpOn
+                ? "Water pump is running"
+                : "Water pump is inactive";
+
+        // Raw sensor value
+        document.getElementById("rawValue").textContent =
+            data.rawValue;
+
+        // Safety lockout
+        document.getElementById("lockoutStatus").textContent =
+            data.safetyLockout ? "ACTIVE" : "INACTIVE";
+
+        document.getElementById("lockoutDescription").textContent =
+            data.safetyLockout
+                ? "Pump safety lockout is active"
+                : "System safety is normal";
+
+        // Last update
+        if (data.receivedAt) {
+            document.getElementById("lastUpdate").textContent =
+                new Date(data.receivedAt).toLocaleString();
+        }
+
+    } catch (error) {
+        console.error("Latest reading error:", error);
+        updateConnectionStatus(false);
+    }
+}
+
+
+// ==========================================
+// FETCH AND DISPLAY SENSOR HISTORY
+// ==========================================
+
+async function fetchSensorHistory() {
+    const historyStatus =
+        document.getElementById("historyStatus");
+
+    try {
+        const response = await fetch(`${API_URL}/history`);
+
+        if (!response.ok) {
+            throw new Error("Could not retrieve sensor history.");
+        }
+
+        const result = await response.json();
+
+        if (result.status !== "success") {
+            throw new Error("History request failed.");
+        }
+
+        const readings = result.data || [];
+
+        if (!moistureChart) {
+            throw new Error("Moisture chart is not initialized.");
+        }
+
+        // Sort readings from oldest to newest
+        readings.sort((a, b) =>
+            new Date(a.receivedAt) - new Date(b.receivedAt)
+        );
+
+        // Prepare chart labels and values
+        const labels = readings.map(reading =>
+            new Date(reading.receivedAt).toLocaleString()
+        );
+
+        const moistureValues = readings.map(reading =>
+            Number(reading.moisturePercent)
+        );
+
+        // Update chart
+        moistureChart.data.labels = labels;
+
+        moistureChart.data.datasets[0].data =
+            moistureValues;
+
+        moistureChart.update();
+
+        if (historyStatus) {
+            historyStatus.textContent =
+                readings.length > 0
+                    ? `Showing ${readings.length} historical sensor readings.`
+                    : "No sensor history available yet.";
+        }
+
+    } catch (error) {
+        console.error("History error:", error);
+
+        if (historyStatus) {
+            historyStatus.textContent =
+                "Unable to load sensor history. Please try again.";
+        }
+    }
+}
+
+
+// ==========================================
+// REFRESH DASHBOARD
+// ==========================================
+
+async function refreshDashboard() {
+    await Promise.all([
+        fetchLatestReading(),
+        fetchSensorHistory()
+    ]);
+}
+
+
+// ==========================================
+// START DASHBOARD
+// ==========================================
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    initializeChart();
+
+    // Load dashboard immediately
+    refreshDashboard();
+
+    // Automatically refresh every 10 seconds
+    setInterval(refreshDashboard, REFRESH_INTERVAL);
+
+});

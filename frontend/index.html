@@ -7,6 +7,11 @@
     <title>Smart Plant Watering Dashboard</title>
 
     <link rel="stylesheet" href="style.css">
+
+    <!-- Chart.js library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Dashboard JavaScript -->
     <script src="script.js" defer></script>
 </head>
 
@@ -14,6 +19,7 @@
 
     <div class="dashboard">
 
+        <!-- HEADER -->
         <header class="header">
             <div class="brand">
                 <span class="logo">🌱</span>
@@ -31,11 +37,13 @@
 
         <main>
 
+            <!-- WELCOME -->
             <section class="welcome">
                 <h2>Plant Monitoring Dashboard</h2>
                 <p>Monitor your soil moisture and watering system in real time.</p>
             </section>
 
+            <!-- DASHBOARD CARDS -->
             <section class="cards">
 
                 <div class="card">
@@ -79,6 +87,7 @@
 
             </section>
 
+            <!-- SOIL MOISTURE LEVEL -->
             <section class="card moisture-section">
                 <h3>Soil Moisture Level</h3>
 
@@ -92,6 +101,19 @@
                 </div>
             </section>
 
+            <!-- MOISTURE HISTORY CHART -->
+            <section class="card history-section">
+                <h3>Soil Moisture History</h3>
+                <p>Historical soil moisture readings over time.</p>
+
+                <div class="chart-container">
+                    <canvas id="moistureChart"></canvas>
+                </div>
+
+                <p id="historyStatus">Loading sensor history...</p>
+            </section>
+
+            <!-- SYSTEM INFORMATION -->
             <section class="card system-info">
                 <h3>System Information</h3>
 
@@ -108,6 +130,7 @@
 
         </main>
 
+        <!-- FOOTER -->
         <footer>
             <p>Smart Plant Watering System | ESP32 IoT Project</p>
         </footer>
